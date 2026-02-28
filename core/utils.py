@@ -1,0 +1,35 @@
+import math
+from enum import StrEnum
+
+
+class Sign(StrEnum):
+    positive = "+"
+    negative = "-"
+
+    @staticmethod
+    def create(x: float):
+        return Sign.positive if x > 0 else Sign.negative
+
+    def __mul__(self, other: object) -> Sign:
+        if isinstance(other, Sign):
+            if self == other:
+                return Sign.positive
+            return Sign.negative
+        raise TypeError("Uno de los operadores no tiene el tipo Sign")
+
+
+def sign_multiple(x: float, y: float) -> Sign:
+    """
+    !!!Deprecated, usar el operador __mul__ de Sign
+    Función que retorna la multiplicación de dos números es positivo
+    Devuelva un Sign enum
+    """
+    return Sign.create(x * y)
+
+
+def absolute_error(valor_real: float, valor_aprox: float) -> float:
+    return math.fabs(valor_aprox - valor_real)
+
+
+def relative_error(valor_real: float, valor_aprox: float) -> float:
+    return math.fabs(absolute_error(valor_real, valor_aprox) / valor_real)

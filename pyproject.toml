@@ -1,0 +1,27 @@
+[project]
+name = "scripting-numeric-analysis"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "antlr4-python3-runtime>=4.13.2",
+    "matplotlib>=3.10.8",
+    "numpy>=2.4.2",
+    "pyqtdarktheme>=2.1.0",
+    "pyright[nodejs]>=1.1.408",
+    "pyside6>=6.10.2",
+    "ruff>=0.15.4",
+    "sympy>=1.14.0",
+]
+
+[tool.ruff]
+line-length = 88
+target-version = "py314"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B"]
+
+[tool.pyright]
+typeCheckingMode = "strict"
+pythonVersion = "3.14"
