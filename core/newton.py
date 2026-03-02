@@ -45,6 +45,7 @@ class Newton:
 
     def iterable(self, margin: float) -> bool:
         last_interval = self.intervals[-1]
+        print(last_interval.error > margin)
         return last_interval.error > margin
 
     def dict(self) -> Generator[dict[str, Any], Any, Any]:

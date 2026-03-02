@@ -13,7 +13,7 @@ class Interval:
 
     @property
     def c(self) -> float:
-        return self.b + self.a / 2
+        return (self.b + self.a) / 2
 
     @property
     def fn_a(self) -> float:

@@ -1,6 +1,8 @@
-from PySide6 import QtCore, QtWidgets
-from typing_extensions import Optional
+from typing import Optional, cast
 
+from PySide6 import QtWidgets
+
+from gui.dialog import ErrorDialog
 from gui.parameter import (
     BisectionParameter,
     FalsePositionParameter,
@@ -9,13 +11,17 @@ from gui.parameter import (
     SecantParameter,
 )
 
-from .enums import SelectOptions
+from .enums import MethodNumericWithTable, SelectOptions
+from .parameter.base import BaseMethodWidget
+from .service import MethodService
+from .table import TableValue
 
 
 class StartWindow(QtWidgets.QWidget):
     def __init__(self):
         super().__init__()
 
+        # Opciones de métodos
         self.select = QtWidgets.QComboBox(self)
         for option in SelectOptions:
             self.select.addItem(option.text(), userData=option)
@@ -23,28 +29,56 @@ class StartWindow(QtWidgets.QWidget):
         main_layout = QtWidgets.QVBoxLayout()
         main_layout.addWidget(self.select)
 
-        self.widget_parameter = self.actual_parameter()
-        main_layout.addWidget(self.widget_parameter)
+        # Agregamos las ventanas donde están los parámetros
+        self.stack = QtWidgets.QStackedWidget()
 
-        self.select.currentIndexChanged.connect(self.update_parameter)
+        self.widgets_map = {
+            SelectOptions.fixed_point: FixedPointParameter(),
+            SelectOptions.newton: NewtonParameter(),
+            SelectOptions.secant: SecantParameter(),
+            SelectOptions.false_position: FalsePositionParameter(),
+            SelectOptions.bisection: BisectionParameter(),
+        }
 
-    def update_parameter(self):
-        self.widget_parameter = self.actual_parameter()
+        for widget in self.widgets_map.values():
+            self.stack.addWidget(widget)
 
-    def actual_parameter(self) -> QtWidgets.QWidget:
-        option = self.select.currentData()
-        if option == SelectOptions.newton:
-            return NewtonParameter(self)
-        elif option == SelectOptions.secant:
-            return SecantParameter(self)
-        elif option == SelectOptions.false_position:
-            return FalsePositionParameter(self)
-        elif option == SelectOptions.fixed_point:
-            return FixedPointParameter(self)
-        elif option == SelectOptions.bisection:
-            return BisectionParameter(self)
-        raise Exception("Not found exception")
+        # Nota: Agregamos los canales
+        for i in range(self.stack.count()):
+            widget: BaseMethodWidget = cast(BaseMethodWidget, self.stack.widget(i))
+            widget.method_error.connect(self.handle_result)
 
-    @QtCore.Slot()
-    def magic(self):
-        pass
+        main_layout.addWidget(self.stack)
+
+        self.select.currentIndexChanged.connect(self.change_method)
+        self.setLayout(main_layout)
+
+        # Agregamos la ventana emergente
+        self.table: Optional[TableValue] = None
+
+    def change_method(self, index: int):
+        option: SelectOptions = self.select.itemData(index)
+
+        widget = self.widgets_map[option]
+        self.stack.setCurrentWidget(widget)
+
+    def handle_result(self, method: MethodNumericWithTable, margin: float):
+        service = MethodService(method, margin)
+
+        try:
+            service.calculate()
+
+            table_data = service.generate_table()
+        except Exception as e:
+            dialog = ErrorDialog(e.__str__())
+            dialog.exec()
+            return
+
+        if self.table is not None:
+            print("Creando table")
+            self.table.close()
+
+        self.table = TableValue(table_data, 5)
+        self.table.show()
+        self.table.raise_()
+        self.table.activateWindow()

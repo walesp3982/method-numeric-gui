@@ -1,15 +1,20 @@
 from PySide6 import QtWidgets
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QGridLayout, QLineEdit, QWidget
-from typing_extensions import Optional
+from PySide6.QtWidgets import QGridLayout, QLineEdit, QPushButton
+
+from core import Newton
+
+from ..dialog import ErrorDialog
+from ..utils import latex_to_function
+from .base import BaseMethodWidget
 
 
-class NewtonParameter(QWidget):
-    def __init__(self, parent: Optional[QWidget]):
-        super().__init__(parent)
+class NewtonParameter(BaseMethodWidget):
+    def __init__(self):
+        super().__init__()
 
         # layout = QVBoxLayout(self)
-        layout = QGridLayout(self)
+        layout = QGridLayout()
 
         layout.setColumnStretch(0, 1)
         layout.setColumnStretch(1, 2)
@@ -17,9 +22,11 @@ class NewtonParameter(QWidget):
         self.label_x = QtWidgets.QLabel("x: ")
         self.label_fn = QtWidgets.QLabel("fn(x): ")
         self.label_dx = QtWidgets.QLabel("dx(x): ")
+        self.label_margin = QtWidgets.QLabel("Margen")
         self.x_value = QLineEdit()
         self.fn_value = QLineEdit()
         self.dx_value = QLineEdit()
+        self.margin_value = QLineEdit()
 
         layout.addWidget(self.label_x, 0, 0)
         layout.addWidget(self.x_value, 0, 1)
@@ -27,4 +34,23 @@ class NewtonParameter(QWidget):
         layout.addWidget(self.fn_value, 1, 1)
         layout.addWidget(self.label_dx, 2, 0)
         layout.addWidget(self.dx_value, 2, 1)
+        layout.addWidget(self.label_margin, 3, 0)
+        layout.addWidget(self.margin_value, 3, 1)
+
+        self.button = QPushButton("Calcular")
+        layout.addWidget(self.button, 4, 0, 1, 2)
+        self.button.clicked.connect(self.on_button_clicked)
+
         self.setLayout(layout)
+
+    def on_button_clicked(self):
+        try:
+            x = float(self.x_value.text())
+            fn = latex_to_function(self.fn_value.text())
+            dx = latex_to_function(self.dx_value.text())
+            margin = float(self.margin_value.text())
+            method = Newton(x, fn, dx)
+            self.emit_signal(method, margin)
+        except Exception as err:
+            dialog = ErrorDialog(err.__str__())
+            dialog.exec()
