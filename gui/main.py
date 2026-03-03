@@ -12,8 +12,9 @@ from gui.parameter import (
 )
 
 from .enums import MethodNumericWithTable, SelectOptions
+from .graphics import Graphics
 from .parameter.base import BaseMethodWidget
-from .service import MethodService
+from .service import Function, MethodService
 from .table import TableValue
 
 
@@ -47,6 +48,7 @@ class StartWindow(QtWidgets.QWidget):
         for i in range(self.stack.count()):
             widget: BaseMethodWidget = cast(BaseMethodWidget, self.stack.widget(i))
             widget.method_error.connect(self.handle_result)
+            widget.graphics.connect(self.handle_graphics)
 
         main_layout.addWidget(self.stack)
 
@@ -82,3 +84,7 @@ class StartWindow(QtWidgets.QWidget):
         self.table.show()
         self.table.raise_()
         self.table.activateWindow()
+
+    def handle_graphics(self, functions: list[Function], lines_x: list[float]):
+        service = Graphics(functions, lines_x)
+        service.graph()

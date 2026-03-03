@@ -3,6 +3,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QGridLayout, QLineEdit, QPushButton
 
 from core import Newton
+from gui.service import Function
 
 from ..dialog import ErrorDialog
 from ..utils import latex_to_function
@@ -51,6 +52,12 @@ class NewtonParameter(BaseMethodWidget):
             margin = float(self.margin_value.text())
             method = Newton(x, fn, dx)
             self.emit_signal(method, margin)
+
         except Exception as err:
             dialog = ErrorDialog(err.__str__())
             dialog.exec()
+
+        fn_graph = Function("f(x)", self.fn_value.text())
+        dx_graph = Function("d(x)", self.dx_value.text())
+
+        self.emit_graphics([fn_graph, dx_graph], [float(self.x_value.text())])

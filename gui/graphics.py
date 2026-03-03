@@ -1,5 +1,3 @@
-from matplotlib.figure import Figure
-
 from gui.service import Function, ServiceGraphics
 
 
@@ -8,5 +6,5 @@ class Graphics:
         self.service = ServiceGraphics(functions, lines_x)
 
     def graph(self):
-        graphics: Figure = self.service.generate_graphics()
-        graphics.show()
+        graphics = self.service.generate_graphics()
+        graphics.show()  # type: ignore
