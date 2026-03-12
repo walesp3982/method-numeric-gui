@@ -1,4 +1,5 @@
 # TODO: Refactoring into core
+# Chale no lo refactorizé
 from dataclasses import dataclass
 from typing import Any, cast
 

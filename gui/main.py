@@ -73,6 +73,7 @@ class StartWindow(QtWidgets.QWidget):
             table_data = service.generate_table()
         except Exception as e:
             dialog = ErrorDialog(e.__str__())
+            print(e)
             dialog.exec()
             return
 

@@ -37,11 +37,11 @@ class Secant:
 
     def __init__(
         self,
-        x1: float,
-        x2: float,
+        prev_x: float,
+        actual_x: float,
         fn: Callable[[float], float],
     ) -> None:
-        interval = Interval(x=x1, prev_x=x2, fn=fn)
+        interval = Interval(prev_x=prev_x, x=actual_x, fn=fn)
         self.intervals = [interval]
 
     def add_interval(self) -> None:
@@ -54,4 +54,11 @@ class Secant:
 
     def dict(self) -> Generator[dict[str, Any], Any, Any]:
         for interval in self.intervals:
-            yield {"x_n": interval.x, "x_n+1": interval.next_x, "error": interval.error}
+            yield {
+                "next_x": interval.next_x,
+                "actual_x": interval.x,
+                "prev_x": interval.prev_x,
+                "f(x)": interval.fn_x,
+                "f(x-1)": interval.fn_prev_x,
+                "error": interval.error,
+            }

@@ -38,4 +38,6 @@ def is_complex(valor_real: float):
 def relative_error(valor_real: float, valor_aprox: float) -> float:
     if is_complex(valor_real) or is_complex(valor_aprox):
         raise Exception("El error dio un número imaginario")
+    if valor_real == 0:
+        return 1
     return math.fabs(absolute_error(valor_real, valor_aprox) / valor_real)

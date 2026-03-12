@@ -57,7 +57,7 @@ class NewtonParameter(BaseMethodWidget):
             dialog = ErrorDialog(err.__str__())
             dialog.exec()
 
-        fn_graph = Function("f(x)", self.fn_value.text())
-        dx_graph = Function("d(x)", self.dx_value.text())
+        # fn_graph = Function("f(x)", self.fn_value.text())
+        # dx_graph = Function("d(x)", self.dx_value.text())
 
-        self.emit_graphics([fn_graph, dx_graph], [float(self.x_value.text())])
+        # self.emit_graphics([fn_graph, dx_graph], [float(self.x_value.text())])
